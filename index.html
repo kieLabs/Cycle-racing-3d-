@@ -27,6 +27,7 @@
     color: #fff;
   }
   #game-canvas {
+    touch-action: none;
     position: absolute;
     inset: 0;
     width: 100%;
@@ -232,8 +233,8 @@
     pointer-events: auto;
   }
   .ctrl-btn {
-    width: 64px;
-    height: 64px;
+    width: 70.4px;
+    height: 70.4px;
     border-radius: 18px;
     background: rgba(15, 23, 42, 0.75);
     border: 2px solid rgba(255, 255, 255, 0.38);
@@ -499,16 +500,23 @@
   .loadout-note { background:rgba(255,215,0,.09); border:1px solid rgba(255,215,0,.25); color:#fde68a; border-radius:9px; padding:8px 10px; font-size:11px; line-height:1.4; margin:8px 0; }
   .loadout-close { background:rgba(255,255,255,.12); color:white; border:1px solid rgba(255,255,255,.25); border-radius:9px; padding:8px 12px; font-weight:800; cursor:pointer; }
   .ko-pill { background:rgba(10,18,32,.86); border:1px solid rgba(255,215,0,.5); color:#ffd700; border-radius:8px; padding:4px 8px; font-size:11px; font-weight:900; }
-  .ctrl-btn.attack-btn { width:62px; height:58px; border-color:rgba(255,215,0,.75); background:linear-gradient(145deg,rgba(168,85,247,.9),rgba(225,29,72,.88)); font-size:11px; line-height:1.1; }
-  .ctrl-btn.attack-btn:active { background:rgba(225,29,72,.95); }
+  .ctrl-btn.kick-btn, .ctrl-btn.weapon-btn { width:68px; height:64px; border-color:rgba(255,215,0,.75); background:linear-gradient(145deg,rgba(168,85,247,.9),rgba(225,29,72,.88)); font-size:11px; line-height:1.1; }
+  .ctrl-btn.weapon-btn { background:linear-gradient(145deg,rgba(14,116,144,.95),rgba(30,64,175,.92)); }
+  .ctrl-btn.kick-btn:active, .ctrl-btn.weapon-btn:active { filter:brightness(1.18); }
+  .loadout-action:disabled { opacity:.46; cursor:not-allowed; filter:grayscale(.5); }
+  .locked-card { opacity:.82; }
   .crash-note { color:#fecaca; font-size:12px; font-weight:800; margin:6px 0; }
 
   @media (max-width: 640px) {
     .form-row { grid-template-columns: 1fr 1fr; }
     .biome-cards { grid-template-columns: repeat(2, 1fr); }
     .lobby-list { grid-template-columns: 1fr; }
-    .ctrl-btn { width: 54px; height: 54px; }
-    .ctrl-btn.attack-btn { width:56px; height:54px; }
+    .touch-controls { left:7px; right:7px; bottom:12px; }
+    .steer-group, .action-group { gap:4px; }
+    .ctrl-btn { width:59.4px; height:59.4px; border-radius:15px; font-size:22px; }
+    .ctrl-btn.kick-btn, .ctrl-btn.weapon-btn { width:59.4px; height:59.4px; font-size:9px; }
+    .ctrl-btn.brake-btn { width:59.4px; height:59.4px; font-size:10px; }
+    .ctrl-btn.boost-btn { width:59.4px; height:59.4px; font-size:10px; }
     .loadout-grid { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:55vh; }
     .garage-actions { grid-template-columns:1fr 1fr; }
   }
@@ -560,7 +568,8 @@
       <button class="ctrl-btn" id="btn-right">▶</button>
     </div>
     <div class="action-group">
-      <button class="ctrl-btn attack-btn" id="btn-attack" title="Kick / attack (Q)">KICK<br>🥊</button>
+      <button class="ctrl-btn kick-btn" id="btn-kick" title="Kick (Q)">KICK<br>🦶</button>
+      <button class="ctrl-btn weapon-btn" id="btn-weapon" title="Use equipped weapon (E)">WEAPON<br>⚔️</button>
       <button class="ctrl-btn brake-btn" id="btn-brake">BRAKE</button>
       <button class="ctrl-btn boost-btn" id="btn-boost">SPRINT<br>⚡</button>
     </div>
@@ -614,20 +623,20 @@
     </div>
 
     <div class="garage-actions">
-      <button class="garage-btn" id="btn-open-weapons">⚔️ WEAPON ARSENAL <small>100 designs • rewarded-ad unlocks</small></button>
-      <button class="garage-btn" id="btn-open-cycles">🚴 CYCLE GARAGE <small>10 cycle designs • rewarded-ad unlocks</small></button>
+      <button class="garage-btn" id="btn-open-weapons">⚔️ WEAPON ARSENAL <small>20 unique weapons • sequential ad unlocks</small></button>
+      <button class="garage-btn" id="btn-open-cycles">🚴 CYCLE GARAGE <small>20 unique cycles • sequential ad unlocks</small></button>
     </div>
     <div class="loadout-summary" id="loadout-summary">Equipped: Neon Foam Bat • Street Sprint Cycle</div>
 
     <div class="form-group" style="text-align:left;">
-      <label>Select From 10 World Tour Racing Locations</label>
+      <label>Choose Your Race Environment (saved until you change it)</label>
     </div>
     <div class="biome-cards" id="biome-selector"></div>
 
-    <button class="primary-btn" id="btn-find-match">START LIVE RACE (10 RIDERS)</button>
+    <button class="primary-btn" id="btn-find-match">START RACE (10 RIDERS)</button>
 
     <div class="controls-hint">
-      <b>Controls:</b> Left / Right (A/D or ◀/▶) to Steer • Up/W to Pedal Faster • Space/SPRINT for Nitro Boost • <b>C / 🎥</b> Switch Camera
+      <b>Controls:</b> Swipe or Left / Right to Steer • Up/W Pedal • Space/Sprint Nitro • Q/Kick • E/Weapon • C/Camera
     </div>
   </div>
 </div>
@@ -660,7 +669,7 @@
     </table>
     <div class="finish-actions">
       <button class="secondary-btn" id="btn-change-map">CHANGE LOCATION</button>
-      <button class="primary-btn" id="btn-next-race">NEXT STAGE ➔</button>
+      <button class="primary-btn" id="btn-next-race">RACE AGAIN • SAME LOCATION</button>
     </div>
   </div>
 </div>
@@ -669,10 +678,10 @@
 <div class="screen-overlay" id="weapon-screen" style="display:none;">
   <div class="card-panel loadout-panel">
     <div class="loadout-head">
-      <div><div class="game-title" style="font-size:22px;">100 WEAPON ARSENAL</div><div class="game-sub">Unlock a design only after the ad provider grants a reward.</div></div>
+      <div><div class="game-title" style="font-size:22px;">20 WEAPON ARSENAL</div><div class="game-sub">Unlock a design only after the ad provider grants a reward.</div></div>
       <button class="loadout-close" id="btn-close-weapons">CLOSE ✕</button>
     </div>
-    <div class="loadout-note" id="weapon-note">The first weapon is free. Other designs stay locked until a real rewarded ad is completed.</div>
+    <div class="loadout-note" id="weapon-note">Unlock in order: each next weapon opens only after the previous one is unlocked. The first weapon is free.</div>
     <div class="loadout-grid" id="weapon-grid"></div>
   </div>
 </div>
@@ -684,7 +693,7 @@
       <div><div class="game-title" style="font-size:22px;">CYCLE GARAGE</div><div class="game-sub">Choose a frame, wheel and trim design.</div></div>
       <button class="loadout-close" id="btn-close-cycles">CLOSE ✕</button>
     </div>
-    <div class="loadout-note" id="cycle-note">The Street Sprint cycle is free. Other cycle designs require a real rewarded-ad completion.</div>
+    <div class="loadout-note" id="cycle-note">Unlock in order: each next cycle opens only after the previous cycle is unlocked. The first cycle is free.</div>
     <div class="loadout-grid" id="cycle-grid"></div>
   </div>
 </div>
@@ -855,38 +864,46 @@
     }
   ];
 
-  let selectedStageIndex = 0;
+  const selectedStageIndexFromSave = (() => {
+    try {
+      const value = Number(localStorage.getItem("ecr3d-selected-stage") || 0);
+      return Number.isInteger(value) && value >= 0 && value < STAGE_DESIGNS.length ? value : 0;
+    } catch (_) { return 0; }
+  })();
+  let selectedStageIndex = selectedStageIndexFromSave;
 
   // ==========================================================
-  // REWARDED-AD LOADOUTS: 100 WEAPONS + 10 CYCLE DESIGNS
+  // REWARDED-AD LOADOUTS: 20 DISTINCT WEAPONS + 20 CYCLE DESIGNS
   // ==========================================================
   // Add the Google Ad Manager rewarded-ad unit path supplied by your publisher account.
   // Leave blank until the real unit is created. No fake/demo reward is ever granted.
   const REWARDED_AD_UNIT_PATH = ""; // Example format: /1234567/GamerKie_Rewarded
   const WEAPON_ARCHETYPES = [
-    { name: "Foam Bat", emoji: "🏏", shape: "bat" },
-    { name: "Neon Staff", emoji: "🪄", shape: "staff" },
-    { name: "Pixel Hammer", emoji: "🔨", shape: "hammer" },
-    { name: "Bubble Mace", emoji: "🫧", shape: "mace" },
-    { name: "Energy Paddle", emoji: "🏓", shape: "paddle" },
-    { name: "Crystal Wand", emoji: "✨", shape: "wand" },
-    { name: "Comet Club", emoji: "☄️", shape: "comet" },
-    { name: "Star Baton", emoji: "⭐", shape: "star" },
-    { name: "Boomerang", emoji: "🪃", shape: "boomerang" },
-    { name: "Arc Shield", emoji: "🛡️", shape: "shield" }
+    { name: "Foam Baton", emoji: "🏏", shape: "bat", color: "#ff375f" },
+    { name: "Neon Staff", emoji: "🪄", shape: "staff", color: "#2684ff" },
+    { name: "Cyber Hammer", emoji: "🔨", shape: "hammer", color: "#16c784" },
+    { name: "Pulse Mace", emoji: "🫧", shape: "mace", color: "#f5c542" },
+    { name: "Energy Paddle", emoji: "🏓", shape: "paddle", color: "#a855f7" },
+    { name: "Crystal Wand", emoji: "✨", shape: "wand", color: "#22d3ee" },
+    { name: "Comet Club", emoji: "☄️", shape: "comet", color: "#fb923c" },
+    { name: "Star Baton", emoji: "⭐", shape: "star", color: "#dbeafe" },
+    { name: "Boomerang", emoji: "🪃", shape: "boomerang", color: "#64748b" },
+    { name: "Arc Shield", emoji: "🛡️", shape: "shield", color: "#f472b6" },
+    { name: "Trident Spear", emoji: "🔱", shape: "trident", color: "#34d399" },
+    { name: "Frost Axe", emoji: "🪓", shape: "axe", color: "#60a5fa" },
+    { name: "Thunder Whip", emoji: "〰️", shape: "whip", color: "#c084fc" },
+    { name: "Gravity Orb", emoji: "🔮", shape: "orb", color: "#818cf8" },
+    { name: "Sonic Disc", emoji: "💿", shape: "disc", color: "#f97316" },
+    { name: "Titan Gauntlet", emoji: "🥊", shape: "gauntlet", color: "#e879f9" },
+    { name: "Samurai Katana", emoji: "⚔️", shape: "sword", color: "#e5e7eb" },
+    { name: "Shadow Knife", emoji: "🗡️", shape: "knife", color: "#a3a3a3" },
+    { name: "Plasma Blaster", emoji: "🔫", shape: "blaster", color: "#facc15" },
+    { name: "Vortex Rifle", emoji: "🎯", shape: "rifle", color: "#fb7185" }
   ];
-  const WEAPON_FINISHES = [
-    { name: "Ruby", color: "#ff375f" }, { name: "Sapphire", color: "#2684ff" },
-    { name: "Emerald", color: "#16c784" }, { name: "Gold", color: "#f5c542" },
-    { name: "Amethyst", color: "#a855f7" }, { name: "Aqua", color: "#22d3ee" },
-    { name: "Sunset", color: "#fb923c" }, { name: "Arctic", color: "#dbeafe" },
-    { name: "Shadow", color: "#64748b" }, { name: "Prism", color: "#f472b6" }
-  ];
-  const WEAPON_CATALOG = Array.from({ length: 100 }, (_, index) => {
-    const archetype = WEAPON_ARCHETYPES[index % WEAPON_ARCHETYPES.length];
-    const finish = WEAPON_FINISHES[Math.floor(index / WEAPON_ARCHETYPES.length)];
-    return { id: index, name: `${finish.name} ${archetype.name}`, emoji: archetype.emoji, shape: archetype.shape, color: finish.color, unlockedByDefault: index === 0 };
-  });
+  const WEAPON_CATALOG = WEAPON_ARCHETYPES.map((item, index) => ({
+    id: index, ...item, unlockedByDefault: index === 0
+  }));
+
   const CYCLE_CATALOG = [
     { name: "Street Sprint", emoji: "🚴", color: "#00a8ff", accent: "#00f2fe", rim: "#00f2fe", wheelScale: 1.00, wheelBase: 0.62, tireWidth: 0.075, frameScale: 1.00, feature: "standard" },
     { name: "Mountain Crusher", emoji: "🚵", color: "#28c76f", accent: "#c6ff00", rim: "#c6ff00", wheelScale: 1.08, wheelBase: 0.68, tireWidth: 0.12, frameScale: 1.12, feature: "suspension" },
@@ -897,20 +914,40 @@
     { name: "Trail Beast", emoji: "🌲", color: "#14532d", accent: "#84cc16", rim: "#84cc16", wheelScale: 1.12, wheelBase: 0.70, tireWidth: 0.13, frameScale: 1.16, feature: "trail" },
     { name: "Ice Blazer", emoji: "❄️", color: "#38bdf8", accent: "#e0f2fe", rim: "#e0f2fe", wheelScale: 1.00, wheelBase: 0.64, tireWidth: 0.07, frameScale: 0.98, feature: "ice" },
     { name: "Flame Runner", emoji: "🔥", color: "#ef4444", accent: "#f97316", rim: "#f97316", wheelScale: 0.96, wheelBase: 0.62, tireWidth: 0.085, frameScale: 1.05, feature: "flame" },
-    { name: "Royal Gold", emoji: "👑", color: "#b8860b", accent: "#ffe08a", rim: "#ffe08a", wheelScale: 1.08, wheelBase: 0.68, tireWidth: 0.085, frameScale: 1.12, feature: "royal" }
+    { name: "Royal Gold", emoji: "👑", color: "#b8860b", accent: "#ffe08a", rim: "#ffe08a", wheelScale: 1.08, wheelBase: 0.68, tireWidth: 0.085, frameScale: 1.12, feature: "royal" },
+    { name: "Desert Nomad", emoji: "🏜️", color: "#c0843d", accent: "#facc15", rim: "#facc15", wheelScale: 1.15, wheelBase: 0.72, tireWidth: 0.14, frameScale: 1.18, feature: "desert" },
+    { name: "Volt E-Rider", emoji: "🔋", color: "#0f766e", accent: "#5eead4", rim: "#5eead4", wheelScale: 1.02, wheelBase: 0.66, tireWidth: 0.08, frameScale: 1.10, feature: "electric" },
+    { name: "Cargo Hauler", emoji: "📦", color: "#64748b", accent: "#fbbf24", rim: "#fbbf24", wheelScale: 1.08, wheelBase: 0.76, tireWidth: 0.12, frameScale: 1.20, feature: "cargo" },
+    { name: "Retro Classic", emoji: "🎩", color: "#7c2d12", accent: "#fcd34d", rim: "#fcd34d", wheelScale: 0.98, wheelBase: 0.68, tireWidth: 0.075, frameScale: 1.08, feature: "retro" },
+    { name: "Tour Explorer", emoji: "🧭", color: "#166534", accent: "#86efac", rim: "#86efac", wheelScale: 1.10, wheelBase: 0.74, tireWidth: 0.10, frameScale: 1.16, feature: "touring" },
+    { name: "Rally X", emoji: "🏆", color: "#1d4ed8", accent: "#f97316", rim: "#f97316", wheelScale: 1.12, wheelBase: 0.72, tireWidth: 0.12, frameScale: 1.14, feature: "rally" },
+    { name: "Hyper Sprint", emoji: "💨", color: "#be123c", accent: "#fda4af", rim: "#fda4af", wheelScale: 0.92, wheelBase: 0.60, tireWidth: 0.06, frameScale: 0.78, feature: "speed" },
+    { name: "Carbon Phantom", emoji: "🌑", color: "#111827", accent: "#94a3b8", rim: "#94a3b8", wheelScale: 1.00, wheelBase: 0.64, tireWidth: 0.065, frameScale: 0.88, feature: "carbon" },
+    { name: "Freestyle Pro", emoji: "🤸", color: "#7e22ce", accent: "#f0abfc", rim: "#f0abfc", wheelScale: 0.86, wheelBase: 0.56, tireWidth: 0.11, frameScale: 0.94, feature: "freestyle" },
+    { name: "Champion GT", emoji: "🥇", color: "#92400e", accent: "#fef08a", rim: "#fef08a", wheelScale: 1.06, wheelBase: 0.70, tireWidth: 0.08, frameScale: 1.12, feature: "champion" }
   ];
 
   const savedLoadout = (() => {
-    try { return JSON.parse(localStorage.getItem("ecr3d-loadout-v2") || "{}"); }
+    try { return JSON.parse(localStorage.getItem("ecr3d-loadout-v3") || "{}"); }
     catch (_) { return {}; }
   })();
-  const unlockedWeapons = new Set([0, ...(Array.isArray(savedLoadout.unlockedWeapons) ? savedLoadout.unlockedWeapons : [])].filter(n => Number.isInteger(n) && n >= 0 && n < 100));
-  const unlockedCycles = new Set([0, ...(Array.isArray(savedLoadout.unlockedCycles) ? savedLoadout.unlockedCycles : [])].filter(n => Number.isInteger(n) && n >= 0 && n < CYCLE_CATALOG.length));
+  function normalizeSequentialUnlocks(values, limit) {
+    const stored = new Set(Array.isArray(values) ? values.filter(n => Number.isInteger(n) && n >= 0 && n < limit) : []);
+    const result = new Set([0]);
+    for (let index = 1; index < limit && stored.has(index); index++) result.add(index);
+    return result;
+  }
+  function getNextUnlockIndex(unlocked, limit) {
+    for (let index = 0; index < limit; index++) if (!unlocked.has(index)) return index;
+    return -1;
+  }
+  const unlockedWeapons = normalizeSequentialUnlocks(savedLoadout.unlockedWeapons, WEAPON_CATALOG.length);
+  const unlockedCycles = normalizeSequentialUnlocks(savedLoadout.unlockedCycles, CYCLE_CATALOG.length);
   let selectedWeaponIndex = unlockedWeapons.has(savedLoadout.selectedWeapon) ? savedLoadout.selectedWeapon : 0;
   let selectedCycleIndex = unlockedCycles.has(savedLoadout.selectedCycle) ? savedLoadout.selectedCycle : 0;
   function saveLoadout() {
     try {
-      localStorage.setItem("ecr3d-loadout-v2", JSON.stringify({
+      localStorage.setItem("ecr3d-loadout-v3", JSON.stringify({
         unlockedWeapons: [...unlockedWeapons], unlockedCycles: [...unlockedCycles],
         selectedWeapon: selectedWeaponIndex, selectedCycle: selectedCycleIndex
       }));
@@ -1031,12 +1068,15 @@
   function renderWeaponGrid() {
     const grid = document.getElementById("weapon-grid");
     grid.innerHTML = "";
+    const nextToUnlock = getNextUnlockIndex(unlockedWeapons, WEAPON_CATALOG.length);
     WEAPON_CATALOG.forEach(item => {
       const unlocked = unlockedWeapons.has(item.id);
+      const isNext = item.id === nextToUnlock;
       const selected = selectedWeaponIndex === item.id;
       const card = document.createElement("div");
-      card.className = "loadout-card" + (selected ? " selected" : "");
-      card.innerHTML = `<div class="loadout-icon">${item.emoji}</div><div class="loadout-name">${item.id + 1}. ${item.name}</div><button class="loadout-action ${unlocked ? "" : "locked"}">${selected ? "EQUIPPED" : unlocked ? "EQUIP" : "🔒 WATCH AD"}</button>`;
+      card.className = "loadout-card" + (selected ? " selected" : "") + (!unlocked ? " locked-card" : "");
+      const actionText = selected ? "EQUIPPED" : unlocked ? "EQUIP" : isNext ? "🔒 WATCH AD" : "🔒 UNLOCK PREVIOUS";
+      card.innerHTML = `<div class="loadout-icon">${item.emoji}</div><div class="loadout-name">${item.id + 1}. ${item.name}</div><button class="loadout-action ${unlocked ? "" : "locked"}" ${!unlocked && !isNext ? "disabled" : ""}>${actionText}</button>`;
       card.querySelector("button").addEventListener("click", () => {
         if (unlocked) {
           selectedWeaponIndex = item.id;
@@ -1044,7 +1084,7 @@
           updateLoadoutSummary();
           renderWeaponGrid();
           if (playerRacer) equipPlayerWeapon();
-        } else {
+        } else if (isNext) {
           requestRewardedUnlock(() => {
             unlockedWeapons.add(item.id);
             selectedWeaponIndex = item.id;
@@ -1058,17 +1098,23 @@
       });
       grid.appendChild(card);
     });
+    document.getElementById("weapon-note").textContent = nextToUnlock < 0
+      ? "All 20 weapons unlocked. Select any unlocked weapon."
+      : `Progress: ${unlockedWeapons.size}/20. Unlock #${nextToUnlock + 1} (${WEAPON_CATALOG[nextToUnlock].name}) next; later weapons stay locked.`;
   }
 
   function renderCycleGrid() {
     const grid = document.getElementById("cycle-grid");
     grid.innerHTML = "";
+    const nextToUnlock = getNextUnlockIndex(unlockedCycles, CYCLE_CATALOG.length);
     CYCLE_CATALOG.forEach((item, index) => {
       const unlocked = unlockedCycles.has(index);
+      const isNext = index === nextToUnlock;
       const selected = selectedCycleIndex === index;
       const card = document.createElement("div");
-      card.className = "loadout-card" + (selected ? " selected" : "");
-      card.innerHTML = `<div class="loadout-icon">${item.emoji}</div><div class="loadout-name">${index + 1}. ${item.name}</div><button class="loadout-action ${unlocked ? "" : "locked"}">${selected ? "SELECTED" : unlocked ? "SELECT CYCLE" : "🔒 WATCH AD"}</button>`;
+      card.className = "loadout-card" + (selected ? " selected" : "") + (!unlocked ? " locked-card" : "");
+      const actionText = selected ? "SELECTED" : unlocked ? "SELECT CYCLE" : isNext ? "🔒 WATCH AD" : "🔒 UNLOCK PREVIOUS";
+      card.innerHTML = `<div class="loadout-icon">${item.emoji}</div><div class="loadout-name">${index + 1}. ${item.name}</div><button class="loadout-action ${unlocked ? "" : "locked"}" ${!unlocked && !isNext ? "disabled" : ""}>${actionText}</button>`;
       card.querySelector("button").addEventListener("click", () => {
         if (unlocked) {
           selectedCycleIndex = index;
@@ -1076,7 +1122,7 @@
           saveLoadout();
           updateLoadoutSummary();
           renderCycleGrid();
-        } else {
+        } else if (isNext) {
           requestRewardedUnlock(() => {
             unlockedCycles.add(index);
             selectedCycleIndex = index;
@@ -1090,12 +1136,15 @@
       });
       grid.appendChild(card);
     });
+    document.getElementById("cycle-note").textContent = nextToUnlock < 0
+      ? "All 20 cycles unlocked. Select any unlocked cycle."
+      : `Progress: ${unlockedCycles.size}/20. Unlock #${nextToUnlock + 1} (${CYCLE_CATALOG[nextToUnlock].name}) next; later cycles stay locked.`;
   }
 
   function updateLoadoutSummary() {
     const weapon = WEAPON_CATALOG[selectedWeaponIndex];
     const cycle = CYCLE_CATALOG[selectedCycleIndex];
-    document.getElementById("loadout-summary").textContent = `Equipped: ${weapon.name} • ${cycle.name} Cycle | Weapons ${unlockedWeapons.size}/100 • Cycles ${unlockedCycles.size}/10`;
+    document.getElementById("loadout-summary").textContent = `Equipped: ${weapon.name} • ${cycle.name} Cycle | Weapons ${unlockedWeapons.size}/20 • Cycles ${unlockedCycles.size}/20`;
   }
 
   document.getElementById("btn-open-weapons").addEventListener("click", () => {
@@ -1124,6 +1173,7 @@
       document.querySelectorAll(".biome-card").forEach(c => c.classList.remove("active"));
       card.classList.add("active");
       selectedStageIndex = idx;
+      try { localStorage.setItem("ecr3d-selected-stage", String(selectedStageIndex)); } catch (_) {}
       buildStageTrack(selectedStageIndex);
       setupRaceParticipants();
     });
@@ -1329,10 +1379,10 @@
   function buildRoadHazards() {
     roadHazards = [];
     const carColors = [0xe63946, 0x2563eb, 0xf59e0b, 0x16a34a, 0x7c3aed, 0xf8fafc, 0x334155];
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 5; i++) {
       const root = createTrafficCar(carColors[i % carColors.length]);
       const hazard = {
-        type: "car", root, z: 82 + i * 158,
+        type: "car", root, z: 82 + i * ((TRACK_LENGTH - 180) / 5),
         laneOffset: [0, 4.1, -4.1][i % 3],
         speed: 17 + (i % 4) * 2.1
       };
@@ -1340,11 +1390,11 @@
       roadHazards.push(hazard);
     }
     const shirts = [0xff6b6b, 0x38bdf8, 0xfbbf24, 0xa78bfa, 0x34d399, 0xf472b6];
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 9; i++) {
       const root = createWalkingPerson(shirts[i % shirts.length]);
       const direction = i % 2 === 0 ? 1 : -1;
       const hazard = {
-        type: "pedestrian", root, z: 150 + i * 104,
+        type: "pedestrian", root, z: 150 + i * ((TRACK_LENGTH - 300) / 9),
         laneOffset: direction > 0 ? -6.1 : 6.1,
         direction, speed: 2.0 + (i % 3) * 0.45, phase: Math.random() * Math.PI * 2
       };
@@ -1448,7 +1498,7 @@
     tex.minFilter = THREE.LinearFilter;
     const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
     const sprite = new THREE.Sprite(mat);
-    sprite.scale.set(2.15, 0.62, 1);
+    sprite.scale.set(0.86, 0.248, 1);
     sprite.userData = { canvas: c, ctx: c.getContext("2d"), tex, lastKey: "" };
     return sprite;
   }
@@ -1557,6 +1607,59 @@
       case "shield":
         addHead(new THREE.CylinderGeometry(0.27, 0.2, 0.13, 6), 0.74).rotation.x = Math.PI / 2;
         addHead(new THREE.OctahedronGeometry(0.09), 0.74, 0, 0.1, accentMat);
+        break;
+      case "trident":
+        addHead(new THREE.ConeGeometry(0.09, 0.42, 8), 0.9);
+        [-0.16, 0, 0.16].forEach(x => addHead(new THREE.ConeGeometry(0.055, 0.28, 6), 0.83, x, 0, accentMat));
+        break;
+      case "axe":
+        addHead(new THREE.BoxGeometry(0.16, 0.56, 0.12), 0.76, 0, 0, darkMat);
+        addHead(new THREE.BoxGeometry(0.48, 0.36, 0.12), 0.82, 0.17, 0, mainMat);
+        addHead(new THREE.ConeGeometry(0.18, 0.35, 4), 0.82, -0.16, 0, accentMat).rotation.z = Math.PI / 2;
+        break;
+      case "whip": {
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0, 0.3, 0), new THREE.Vector3(0.18, 0.58, 0),
+          new THREE.Vector3(0.38, 0.78, 0.02), new THREE.Vector3(0.26, 1.02, 0.04),
+          new THREE.Vector3(0.56, 1.12, 0.08)
+        ]);
+        group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 18, 0.035, 7, false), mainMat));
+        break;
+      }
+      case "orb":
+        addHead(new THREE.SphereGeometry(0.25, 14, 12), 0.82);
+        addHead(new THREE.TorusGeometry(0.31, 0.035, 7, 22), 0.82, 0, 0, accentMat).rotation.x = Math.PI / 2;
+        addHead(new THREE.OctahedronGeometry(0.08), 0.82, 0, 0, accentMat);
+        break;
+      case "disc":
+        addHead(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 18), 0.78);
+        addHead(new THREE.TorusGeometry(0.2, 0.025, 6, 18), 0.78, 0, 0, accentMat);
+        break;
+      case "gauntlet":
+        addHead(new THREE.BoxGeometry(0.3, 0.36, 0.28), 0.74);
+        [-0.12, -0.04, 0.04, 0.12].forEach(x => addHead(new THREE.BoxGeometry(0.05, 0.22, 0.1), 1.02, x, 0, accentMat));
+        break;
+      case "sword":
+        addHead(new THREE.BoxGeometry(0.13, 0.76, 0.06), 0.84);
+        addHead(new THREE.ConeGeometry(0.09, 0.24, 4), 1.34, 0, 0, accentMat);
+        addHead(new THREE.BoxGeometry(0.42, 0.08, 0.12), 0.42, 0, 0, darkMat);
+        addHead(new THREE.SphereGeometry(0.08, 8, 8), 0.25, 0, 0, accentMat);
+        break;
+      case "knife":
+        addHead(new THREE.BoxGeometry(0.09, 0.42, 0.055), 0.78);
+        addHead(new THREE.ConeGeometry(0.07, 0.18, 4), 1.08, 0, 0, accentMat);
+        addHead(new THREE.BoxGeometry(0.23, 0.055, 0.09), 0.49, 0, 0, darkMat);
+        break;
+      case "blaster":
+        addHead(new THREE.BoxGeometry(0.28, 0.28, 0.22), 0.72);
+        addHead(new THREE.CylinderGeometry(0.07, 0.07, 0.42, 10), 0.93, 0, 0, accentMat);
+        addHead(new THREE.BoxGeometry(0.13, 0.24, 0.15), 0.48, 0.04, 0, darkMat);
+        break;
+      case "rifle":
+        addHead(new THREE.BoxGeometry(0.2, 0.24, 0.18), 0.72);
+        addHead(new THREE.CylinderGeometry(0.045, 0.045, 0.78, 10), 1.02, 0, 0, accentMat);
+        addHead(new THREE.BoxGeometry(0.22, 0.12, 0.32), 0.58, 0, -0.12, darkMat);
+        addHead(new THREE.BoxGeometry(0.08, 0.1, 0.18), 1.18, 0, 0, mainMat);
         break;
     }
     const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.18, 10), mainMat);
@@ -1695,10 +1798,70 @@
       trim.position.set(0, 1.14, 0.78);
       bikeGroup.add(trim);
     }
-    if (cycleStyle.feature === "aero" || cycleStyle.feature === "flame") {
+    if (cycleStyle.feature === "aero" || cycleStyle.feature === "flame" || cycleStyle.feature === "speed") {
       const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.36, 0.62), new THREE.MeshPhongMaterial({ color: cycleStyle.accent }));
       fin.position.set(0, 1.0, -0.3);
       bikeGroup.add(fin);
+    }
+    if (["cargo", "touring"].includes(cycleStyle.feature)) {
+      const bagMat = new THREE.MeshPhongMaterial({ color: cycleStyle.accent });
+      [-0.25, 0.25].forEach(x => {
+        const bag = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.28, 0.34), bagMat);
+        bag.position.set(x, 0.92, -0.72);
+        bikeGroup.add(bag);
+      });
+    }
+    if (cycleStyle.feature === "electric") {
+      const battery = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.48), new THREE.MeshPhongMaterial({ color: cycleStyle.accent, emissive: cycleStyle.accent, emissiveIntensity: 0.22 }));
+      battery.position.set(0, 0.83, -0.12);
+      bikeGroup.add(battery);
+      const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 12), new THREE.MeshPhongMaterial({ color: 0x303846 }));
+      motor.rotation.z = Math.PI / 2;
+      motor.position.set(0, 0.48, -0.12);
+      bikeGroup.add(motor);
+    }
+    if (cycleStyle.feature === "retro") {
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshBasicMaterial({ color: cycleStyle.accent }));
+      lamp.position.set(0, 1.25, 0.55);
+      bikeGroup.add(lamp);
+      const rack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.42), new THREE.MeshPhongMaterial({ color: 0x444444 }));
+      rack.position.set(0, 1.18, -0.72);
+      bikeGroup.add(rack);
+    }
+    if (["rally", "desert"].includes(cycleStyle.feature)) {
+      const guardMat = new THREE.MeshPhongMaterial({ color: cycleStyle.accent, shininess: 60 });
+      [frontWheel, rearWheel].forEach(wheel => {
+        const guard = new THREE.Mesh(new THREE.TorusGeometry(0.46 * wheelScale, 0.035, 6, 18, Math.PI), guardMat);
+        guard.rotation.y = Math.PI / 2;
+        guard.position.copy(wheel.position);
+        bikeGroup.add(guard);
+      });
+    }
+    if (cycleStyle.feature === "freestyle") {
+      [-1, 1].forEach(side => {
+        const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.22, 8), new THREE.MeshPhongMaterial({ color: cycleStyle.accent }));
+        peg.rotation.z = Math.PI / 2;
+        peg.position.set(side * 0.2, 0.48, -0.1);
+        bikeGroup.add(peg);
+      });
+    }
+    if (cycleStyle.feature === "carbon") {
+      const brace = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.86, 7), new THREE.MeshPhongMaterial({ color: cycleStyle.accent }));
+      brace.rotation.x = -0.62;
+      brace.position.set(0, 0.77, -0.02);
+      bikeGroup.add(brace);
+    }
+    if (cycleStyle.feature === "champion") {
+      const glowMat = new THREE.MeshBasicMaterial({ color: cycleStyle.accent, transparent: true, opacity: 0.9 });
+      [frontWheel, rearWheel].forEach(wheel => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.48 * wheelScale, 0.035, 7, 24), glowMat);
+        ring.rotation.y = Math.PI / 2;
+        ring.position.copy(wheel.position);
+        bikeGroup.add(ring);
+      });
+      const crown = new THREE.Mesh(new THREE.OctahedronGeometry(0.16), new THREE.MeshPhongMaterial({ color: cycleStyle.accent }));
+      crown.position.set(0, 1.34, -0.3);
+      bikeGroup.add(crown);
     }
 
     const weaponMount = new THREE.Group();
@@ -2033,6 +2196,7 @@
   let progressDots = [];
   let knockoutCount = 0;
   let lastAttackTime = 0;
+  let lastKickTime = 0;
   let crashReason = "";
   const keys = { left: false, right: false, up: false, down: false, boost: false };
 
@@ -2051,6 +2215,7 @@
     cameraMode = document.getElementById("input-cam-mode").value;
     knockoutCount = 0;
     lastAttackTime = 0;
+    lastKickTime = 0;
     crashReason = "";
     document.getElementById("hud-kos").textContent = "0";
 
@@ -2108,6 +2273,7 @@
         fallProgress: 0,
         fallSide: Math.random() < 0.5 ? -1 : 1,
         attackUntil: 0,
+        kickUntil: 0,
         finishTime: 0,
         laneTimer: 0.6 + Math.random() * 1.8
       };
@@ -2143,19 +2309,17 @@
     }, 1550);
   }
 
-  function performAttack() {
-    if (gameState !== "racing" || !playerRacer || playerRacer.out) return;
-    const now = performance.now();
-    if (now - lastAttackTime < 880) return;
-    lastAttackTime = now;
-    playerRacer.attackUntil = now + 390;
-    const target = racers
-      .filter(r => !r.isPlayer && !r.out && !r.finished && (r.z - playerRacer.z) > -1.4 && (r.z - playerRacer.z) < 5.8 && Math.abs(r.laneOffset - playerRacer.laneOffset) < 2.65)
-      .sort((a, b) => Math.abs(a.z - playerRacer.z) - Math.abs(b.z - playerRacer.z))[0];
-    if (!target) {
-      showToast("🥊 NO RIDER IN KICK RANGE");
-      return;
-    }
+  function findNearbyRider(maxAhead, maxBehind, laneRange) {
+    if (!playerRacer) return null;
+    return racers
+      .filter(r => !r.isPlayer && !r.out && !r.finished &&
+        (r.z - playerRacer.z) > -maxBehind && (r.z - playerRacer.z) < maxAhead &&
+        Math.abs(r.laneOffset - playerRacer.laneOffset) < laneRange)
+      .sort((a, b) => Math.abs(a.z - playerRacer.z) - Math.abs(b.z - playerRacer.z))[0] || null;
+  }
+
+  function knockOutRider(target, sourceLabel) {
+    if (!target || target.out || target.finished) return false;
     target.out = true;
     target.finished = true;
     target.speed = 0;
@@ -2164,7 +2328,36 @@
     knockoutCount++;
     document.getElementById("hud-kos").textContent = String(knockoutCount);
     sfx.bumpSound();
-    showToast(`💥 ${target.name} OUT! ${WEAPON_CATALOG[selectedWeaponIndex].name}`);
+    showToast(`💥 ${target.name} OUT! ${sourceLabel}`);
+    return true;
+  }
+
+  function performKick() {
+    if (gameState !== "racing" || !playerRacer || playerRacer.out) return;
+    const now = performance.now();
+    if (now - lastKickTime < 760) return;
+    lastKickTime = now;
+    playerRacer.kickUntil = now + 440;
+    const target = findNearbyRider(3.8, 0.9, 1.8);
+    if (!target) {
+      showToast("🦶 NO RIDER IN KICK RANGE");
+      return;
+    }
+    knockOutRider(target, "KICK");
+  }
+
+  function performAttack() {
+    if (gameState !== "racing" || !playerRacer || playerRacer.out) return;
+    const now = performance.now();
+    if (now - lastAttackTime < 880) return;
+    lastAttackTime = now;
+    playerRacer.attackUntil = now + 390;
+    const target = findNearbyRider(5.8, 1.4, 2.65);
+    if (!target) {
+      showToast("⚔️ NO RIDER IN WEAPON RANGE");
+      return;
+    }
+    knockOutRider(target, WEAPON_CATALOG[selectedWeaponIndex].name);
   }
 
   function applyCameraModeVisibility() {
@@ -2344,7 +2537,9 @@
       // Pedaling & Wheel Spin
       r.pedalPhase += r.speed * dt * 0.45;
       r.mesh.leftLegPivot.rotation.x = Math.sin(r.pedalPhase) * 0.55;
-      r.mesh.rightLegPivot.rotation.x = Math.sin(r.pedalPhase + Math.PI) * 0.55;
+      const kickRemaining = Math.max(0, (r.kickUntil || 0) - performance.now());
+      const kickSwing = kickRemaining > 0 ? Math.sin((1 - kickRemaining / 440) * Math.PI) : 0;
+      r.mesh.rightLegPivot.rotation.x = Math.sin(r.pedalPhase + Math.PI) * 0.55 + kickSwing * 1.35;
       r.mesh.frontWheel.rotation.z -= r.speed * dt * 0.5;
       r.mesh.rearWheel.rotation.z -= r.speed * dt * 0.5;
 
@@ -2411,6 +2606,10 @@
   // 9. LOBBY MATCHMAKING, COUNTDOWN & FINISH PODIUM
   // ==========================================================
   function startLobbyMatchmaking() {
+    if (!unlockedWeapons.has(selectedWeaponIndex) || !unlockedCycles.has(selectedCycleIndex)) {
+      showToast("Choose an unlocked weapon and cycle before racing.");
+      return;
+    }
     sfx.init();
     document.getElementById("menu-screen").style.display = "none";
     document.getElementById("finish-screen").style.display = "none";
@@ -2517,7 +2716,8 @@
   // 10. UI & INPUT CONTROLS
   // ==========================================================
   document.getElementById("btn-find-match").addEventListener("click", startLobbyMatchmaking);
-  document.getElementById("btn-attack").addEventListener("click", performAttack);
+  document.getElementById("btn-kick").addEventListener("click", performKick);
+  document.getElementById("btn-weapon").addEventListener("click", performAttack);
 
   document.getElementById("btn-change-map").addEventListener("click", () => {
     document.getElementById("finish-screen").style.display = "none";
@@ -2534,11 +2734,7 @@
   });
 
   document.getElementById("btn-next-race").addEventListener("click", () => {
-    // Advance to the next location out of the 10 stages automatically!
-    selectedStageIndex = (selectedStageIndex + 1) % STAGE_DESIGNS.length;
-    document.querySelectorAll(".biome-card").forEach((c, idx) => {
-      c.classList.toggle("active", idx === selectedStageIndex);
-    });
+    // Replay the currently selected environment. It changes only from the location selector.
     startLobbyMatchmaking();
   });
 
@@ -2570,7 +2766,8 @@
     if (k === "d" || e.key === "ArrowRight") keys.right = true;
     if (k === "w" || e.key === "ArrowUp") keys.up = true;
     if (k === "s" || e.key === "ArrowDown") keys.down = true;
-    if ((k === "q" || k === "f") && !e.repeat) performAttack();
+    if (k === "q" && !e.repeat) performKick();
+    if ((k === "e" || k === "f") && !e.repeat) performAttack();
     if (e.code === "Space") {
       if (!keys.boost && gameState === "racing") sfx.boostWhoosh();
       keys.boost = true;
@@ -2615,6 +2812,36 @@
   bindHoldButton("btn-brake", "down");
   bindHoldButton("btn-boost", "boost");
 
+  // Drag/swipe anywhere on the active play field to steer left or right.
+  let steeringTouch = null;
+  document.addEventListener("touchstart", event => {
+    if (gameState !== "racing" || event.target.closest("button, input, select, .screen-overlay")) return;
+    const touch = event.changedTouches[0];
+    if (touch) steeringTouch = { id: touch.identifier, startX: touch.clientX };
+  }, { passive: true });
+  document.addEventListener("touchmove", event => {
+    if (!steeringTouch || gameState !== "racing") return;
+    const touch = Array.from(event.changedTouches).find(item => item.identifier === steeringTouch.id);
+    if (!touch) return;
+    const deltaX = touch.clientX - steeringTouch.startX;
+    if (Math.abs(deltaX) > 12) {
+      keys.left = deltaX < 0;
+      keys.right = deltaX > 0;
+      event.preventDefault();
+    }
+  }, { passive: false });
+  const releaseSteeringTouch = event => {
+    if (!steeringTouch) return;
+    const ended = Array.from(event.changedTouches || []).some(item => item.identifier === steeringTouch.id);
+    if (ended) {
+      steeringTouch = null;
+      keys.left = false;
+      keys.right = false;
+    }
+  };
+  document.addEventListener("touchend", releaseSteeringTouch, { passive: true });
+  document.addEventListener("touchcancel", releaseSteeringTouch, { passive: true });
+
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
@@ -2622,7 +2849,7 @@
   });
 
   // Initial showcase
-  buildStageTrack(0);
+  buildStageTrack(selectedStageIndex);
   setupRaceParticipants();
 
   let lastTime = performance.now();
